@@ -19,7 +19,7 @@ pub fn process_message(message: Message) {
                     } else {
                         for item in db_results {
                             println!("Worker found: {:?}", item);
-                            Workers::update(connection, item.id, &UpdateWorkers { name: Some(msg.message_config.worker_id.clone()), last_seen: Some(Option::from(Utc::now().naive_local())), cpus: Some(Some(msg.num_cores as i32)), ram: Some(Some(msg.available_memory as f64)), disk: None, gpu: None, tags: None, available: true }).unwrap();
+                            Workers::update(connection, item.id, &UpdateWorkers { name: Some(msg.message_config.worker_id.clone()), last_seen: Some(Option::from(Utc::now().naive_local())), cpus: Some(Some(msg.num_cores as i32)), ram: Some(Some(msg.available_memory as i64)), disk: None, gpu: None, tags: None, available: true }).unwrap();
                         }
                     }
                 }

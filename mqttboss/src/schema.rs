@@ -22,7 +22,7 @@ diesel::table! {
         name -> Varchar,
         last_seen -> Nullable<Timestamp>,
         cpus -> Nullable<Int4>,
-        ram -> Nullable<Int4>,
+        ram -> Nullable<Int8>,
         disk -> Nullable<Float8>,
         gpu -> Nullable<Int4>,
         tags -> Nullable<Jsonb>,
