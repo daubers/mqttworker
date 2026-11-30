@@ -37,6 +37,18 @@ Swagger UI is served at `/`, and the OpenAPI-described API is nested under
 
 Visit `http://localhost:3000/` for interactive API docs.
 
+There's no CORS middleware here — the [`frontend`](../frontend) app talks to
+this API in development via Vite's dev-server proxy instead, so cross-origin
+requests have never come up in practice. Add one before pointing anything
+else (a browser app on a different origin, `curl` from another host, etc.)
+directly at this server.
+
+## Frontend
+
+[`frontend`](../frontend/README.md) is a React + TypeScript dashboard for
+this API (currently just `GET /api/workers`, rendered as a live-updating
+table). It's a separate npm project, not part of the Cargo workspace.
+
 ## Shared state
 
 `AppState` (in `src/main.rs`) holds a mutex-guarded async MQTT client and a

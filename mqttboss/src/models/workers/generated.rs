@@ -19,7 +19,7 @@ pub struct Workers {
     /// Field representing column `cpus`
     pub cpus: Option<i32>,
     /// Field representing column `ram`
-    pub ram: Option<i32>,
+    pub ram: Option<f64>,
     /// Field representing column `disk`
     pub disk: Option<f64>,
     /// Field representing column `gpu`
@@ -42,7 +42,7 @@ pub struct CreateWorkers {
     /// Field representing column `cpus`
     pub cpus: Option<i32>,
     /// Field representing column `ram`
-    pub ram: Option<i32>,
+    pub ram: Option<f64>,
     /// Field representing column `disk`
     pub disk: Option<f64>,
     /// Field representing column `gpu`
@@ -63,7 +63,7 @@ pub struct UpdateWorkers {
     /// Field representing column `cpus`
     pub cpus: Option<Option<i32>>,
     /// Field representing column `ram`
-    pub ram: Option<Option<i32>>,
+    pub ram: Option<Option<f64>>,
     /// Field representing column `disk`
     pub disk: Option<Option<f64>>,
     /// Field representing column `gpu`

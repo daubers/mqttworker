@@ -11,11 +11,12 @@ and a terminal UI can watch the raw MQTT traffic.
 
 ## Architecture
 
-The repository is a Cargo workspace made up of six crates:
+The repository is a Cargo workspace made up of six crates, plus a standalone
+frontend app that isn't part of the workspace:
 
-Each crate has its own README with more detail; the table below links to them.
+Each has its own README with more detail; the table below links to them.
 
-| Crate | Type | Purpose |
+| Crate/app | Type | Purpose |
 |---|---|---|
 | [`messages`](messages/README.md) | library | Shared MQTT message types (capabilities, announcements, job requests) and MQTT connection helpers used by every other crate. |
 | [`mqttworker`](mqttworker/README.md) | binary | The worker agent. Connects to the broker, periodically announces its capabilities, listens for job commands on `workers/<node_name>/...`, and runs jobs in Docker containers (via [Bollard](https://github.com/fussybeaver/bollard)), streaming container output back over MQTT. |
@@ -23,6 +24,7 @@ Each crate has its own README with more detail; the table below links to them.
 | [`web`](web/README.md) | binary | An HTTP/OpenAPI service (built with [Poem](https://github.com/poem-web/poem)) that exposes worker state from Postgres and can publish MQTT messages. Includes a Swagger UI. |
 | [`webwatcher`](webwatcher/README.md) | binary | A terminal UI (built with [Ratatui](https://ratatui.rs/)) that subscribes to all MQTT topics (`#`) and shows a live, scrollable log plus per-topic message counts. |
 | [`workercli`](workercli/README.md) | binary | A command-line client for submitting jobs to a worker over MQTT. |
+| [`frontend`](frontend/README.md) | npm app (not in the Cargo workspace) | A React + TypeScript dashboard for the `web` crate's API — a live, auto-refreshing worker table. |
 
 ### How a job runs
 

@@ -1,8 +1,6 @@
 use std::{fmt, thread};
 use std::fmt::Formatter;
-use sysinfo::{
-    System,
-};
+use sysinfo::{System, Gpus};
 use serde::{Deserialize, Serialize};
 use serde_json;
 use paho_mqtt as mqtt;
@@ -33,9 +31,10 @@ pub trait MessageConfig {
 #[derive(Serialize, Deserialize, Debug)]
 pub struct CapabilitiesMessage {
     pub message_config: Message,
-    available_memory: u64,
-    num_cores: u32,
-    architecture: String,
+    pub available_memory: u64,
+    pub num_cores: u32,
+    pub architecture: String,
+    pub gpus: Option<Vec<String>>,
 }
 
 impl MessageConfig for CapabilitiesMessage {
@@ -48,16 +47,29 @@ impl CapabilitiesMessage {
     pub fn new(worker_id: String) -> CapabilitiesMessage {
         // Please note that we use "new_all" to ensure that all lists of
         // CPUs and processes are filled!
-        let mut sys = System::new_all();
+        let mut sys = match System::new_all(){
+            Ok(system) => system,
+            Err(_) => {panic!("System is not readable")}
+        };
 
         // First we update all information of our `System` struct.
         sys.refresh_all();
-
+        let gpus = match Gpus::new_with_refreshed_list() {
+            Ok(gpus) => {
+                let mut gpu_vals = Vec::new();
+                for gpu in gpus.iter().clone() {
+                    gpu_vals.push(gpu.model().unwrap().to_string());
+                }
+                gpu_vals
+            },
+            Err(_) => {Vec::new()}
+        };
         CapabilitiesMessage {
             message_config: Message {worker_id, direction: MessageDirection::Broadcast,message_type: "capabilities".to_string(), topic: "workers/capabilities".to_string(), msg_id: Some(Uuid::new_v4()) },
             available_memory: sys.total_memory(),
             num_cores: sys.cpus().len() as u32,
             architecture: std::env::consts::ARCH.to_string(),
+            gpus: Some(gpus)
         }
     }
 
