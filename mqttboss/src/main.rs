@@ -1,12 +1,12 @@
-mod models;
-mod schema;
-pub mod messaging;
 pub mod db;
+pub mod messaging;
+mod models;
 mod scheduler;
+mod schema;
 
-use std::thread;
-use paho_mqtt as mqtt;
 use crate::messaging::workers::process_message;
+use paho_mqtt as mqtt;
+use std::thread;
 
 pub mod diesel {
     pub use diesel::*;
@@ -33,7 +33,9 @@ fn main() {
     let connection_options = mqtt::ConnectOptionsBuilder::new()
         .clean_session(true)
         .finalize();
-    client.connect(connection_options).expect("Failed to connect to broker");
+    client
+        .connect(connection_options)
+        .expect("Failed to connect to broker");
     client.subscribe(&topic, qos).expect("Failed to subscribe");
 
     // Starts the client receiving messages
@@ -52,5 +54,4 @@ fn main() {
     loop {
         thread::sleep(std::time::Duration::from_secs(1));
     }
-
 }

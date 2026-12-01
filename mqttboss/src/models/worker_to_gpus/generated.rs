@@ -1,14 +1,24 @@
 /* @generated and managed by dsync */
 
-#[allow(unused)]
-use diesel::*;
 use crate::models::workers::Workers;
 use crate::schema::*;
+#[allow(unused)]
+use diesel::*;
 
 pub type ConnectionType = diesel::pg::PgConnection;
 
 /// Struct representing a row in table `worker_to_gpus`
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, diesel::Queryable, diesel::Selectable, diesel::QueryableByName, diesel::Associations, diesel::Identifiable)]
+#[derive(
+    Debug,
+    Clone,
+    serde::Serialize,
+    serde::Deserialize,
+    diesel::Queryable,
+    diesel::Selectable,
+    diesel::QueryableByName,
+    diesel::Associations,
+    diesel::Identifiable,
+)]
 #[diesel(table_name=worker_to_gpus, primary_key(id), belongs_to(Workers, foreign_key=worker_id))]
 pub struct WorkerToGpus {
     /// Field representing column `id`
@@ -28,7 +38,9 @@ pub struct CreateWorkerToGpus {
 }
 
 /// Update Struct for a row in table `worker_to_gpus` for [`WorkerToGpus`]
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, diesel::AsChangeset, PartialEq, Default)]
+#[derive(
+    Debug, Clone, serde::Serialize, serde::Deserialize, diesel::AsChangeset, PartialEq, Default,
+)]
 #[diesel(table_name=worker_to_gpus)]
 pub struct UpdateWorkerToGpus {
     /// Field representing column `worker_id`
@@ -55,7 +67,9 @@ impl WorkerToGpus {
     pub fn create(db: &mut ConnectionType, item: &CreateWorkerToGpus) -> diesel::QueryResult<Self> {
         use crate::schema::worker_to_gpus::dsl::*;
 
-        diesel::insert_into(worker_to_gpus).values(item).get_result::<Self>(db)
+        diesel::insert_into(worker_to_gpus)
+            .values(item)
+            .get_result::<Self>(db)
     }
 
     /// Get a row from `worker_to_gpus`, identified by the primary key
@@ -66,10 +80,16 @@ impl WorkerToGpus {
     }
 
     /// Update a row in `worker_to_gpus`, identified by the primary key with [`UpdateWorkerToGpus`]
-    pub fn update(db: &mut ConnectionType, param_id: i32, item: &UpdateWorkerToGpus) -> diesel::QueryResult<Self> {
+    pub fn update(
+        db: &mut ConnectionType,
+        param_id: i32,
+        item: &UpdateWorkerToGpus,
+    ) -> diesel::QueryResult<Self> {
         use crate::schema::worker_to_gpus::dsl::*;
 
-        diesel::update(worker_to_gpus.filter(id.eq(param_id))).set(item).get_result(db)
+        diesel::update(worker_to_gpus.filter(id.eq(param_id)))
+            .set(item)
+            .get_result(db)
     }
 
     /// Delete a row in `worker_to_gpus`, identified by the primary key

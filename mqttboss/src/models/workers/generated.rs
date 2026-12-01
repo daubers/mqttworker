@@ -1,13 +1,22 @@
 /* @generated and managed by dsync */
-use messages::messages::MessageConfig;
+use crate::schema::*;
 #[allow(unused)]
 use diesel::*;
-use crate::schema::*;
+use messages::messages::MessageConfig;
 
 pub type ConnectionType = PgConnection;
 
 /// Struct representing a row in table `workers`
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, diesel::Queryable, diesel::Selectable, diesel::QueryableByName, diesel::Identifiable)]
+#[derive(
+    Debug,
+    Clone,
+    serde::Serialize,
+    serde::Deserialize,
+    diesel::Queryable,
+    diesel::Selectable,
+    diesel::QueryableByName,
+    diesel::Identifiable,
+)]
 #[diesel(table_name=workers, primary_key(id))]
 pub struct Workers {
     /// Field representing column `id`
@@ -53,7 +62,9 @@ pub struct CreateWorkers {
 }
 
 /// Update Struct for a row in table `workers` for [`Workers`]
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, diesel::AsChangeset, PartialEq, Default)]
+#[derive(
+    Debug, Clone, serde::Serialize, serde::Deserialize, diesel::AsChangeset, PartialEq, Default,
+)]
 #[diesel(table_name=workers)]
 pub struct UpdateWorkers {
     /// Field representing column `name`
@@ -101,22 +112,32 @@ impl Workers {
     pub fn read(db: &mut ConnectionType, param_id: Option<i32>) -> QueryResult<Vec<Self>> {
         use crate::schema::workers::dsl::*;
         match param_id {
-            None => {workers.load::<Workers>(db)}
-            Some(worker_id) => {workers.filter(id.eq(worker_id)).get_results::<Self>(db)}
+            None => workers.load::<Workers>(db),
+            Some(worker_id) => workers.filter(id.eq(worker_id)).get_results::<Self>(db),
         }
-
     }
 
-    pub fn search_by_message(db: &mut ConnectionType, message: &impl MessageConfig) -> QueryResult<Vec<Self>> {
+    pub fn search_by_message(
+        db: &mut ConnectionType,
+        message: &impl MessageConfig,
+    ) -> QueryResult<Vec<Self>> {
         use crate::schema::workers::dsl::*;
-        workers.filter(name.eq(message.message_config().worker_id.clone())).load::<Self>(db)
+        workers
+            .filter(name.eq(message.message_config().worker_id.clone()))
+            .load::<Self>(db)
     }
 
     /// Update a row in `workers`, identified by the primary key with [`UpdateWorkers`]
-    pub fn update(db: &mut ConnectionType, param_id: i32, item: &UpdateWorkers) -> QueryResult<Self> {
+    pub fn update(
+        db: &mut ConnectionType,
+        param_id: i32,
+        item: &UpdateWorkers,
+    ) -> QueryResult<Self> {
         use crate::schema::workers::dsl::*;
 
-        update(workers.filter(id.eq(param_id))).set(item).get_result(db)
+        update(workers.filter(id.eq(param_id)))
+            .set(item)
+            .get_result(db)
     }
 
     /// Delete a row in `workers`, identified by the primary key

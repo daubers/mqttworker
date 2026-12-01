@@ -1,13 +1,22 @@
 /* @generated and managed by dsync */
 
+use crate::schema::*;
 #[allow(unused)]
 use diesel::*;
-use crate::schema::*;
 
 pub type ConnectionType = diesel::pg::PgConnection;
 
 /// Struct representing a row in table `gpus`
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, diesel::Queryable, diesel::Selectable, diesel::QueryableByName, diesel::Identifiable)]
+#[derive(
+    Debug,
+    Clone,
+    serde::Serialize,
+    serde::Deserialize,
+    diesel::Queryable,
+    diesel::Selectable,
+    diesel::QueryableByName,
+    diesel::Identifiable,
+)]
 #[diesel(table_name=gpus, primary_key(id))]
 pub struct Gpus {
     /// Field representing column `id`
@@ -31,7 +40,9 @@ pub struct CreateGpus {
 }
 
 /// Update Struct for a row in table `gpus` for [`Gpus`]
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, diesel::AsChangeset, PartialEq, Default)]
+#[derive(
+    Debug, Clone, serde::Serialize, serde::Deserialize, diesel::AsChangeset, PartialEq, Default,
+)]
 #[diesel(table_name=gpus)]
 pub struct UpdateGpus {
     /// Field representing column `name`
@@ -60,7 +71,9 @@ impl Gpus {
     pub fn create(db: &mut ConnectionType, item: &CreateGpus) -> diesel::QueryResult<Self> {
         use crate::schema::gpus::dsl::*;
 
-        diesel::insert_into(gpus).values(item).get_result::<Self>(db)
+        diesel::insert_into(gpus)
+            .values(item)
+            .get_result::<Self>(db)
     }
 
     /// Get a row from `gpus`, identified by the primary key
@@ -71,10 +84,16 @@ impl Gpus {
     }
 
     /// Update a row in `gpus`, identified by the primary key with [`UpdateGpus`]
-    pub fn update(db: &mut ConnectionType, param_id: i32, item: &UpdateGpus) -> diesel::QueryResult<Self> {
+    pub fn update(
+        db: &mut ConnectionType,
+        param_id: i32,
+        item: &UpdateGpus,
+    ) -> diesel::QueryResult<Self> {
         use crate::schema::gpus::dsl::*;
 
-        diesel::update(gpus.filter(id.eq(param_id))).set(item).get_result(db)
+        diesel::update(gpus.filter(id.eq(param_id)))
+            .set(item)
+            .get_result(db)
     }
 
     /// Delete a row in `gpus`, identified by the primary key
