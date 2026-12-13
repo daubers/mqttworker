@@ -1,0 +1,38 @@
+name: AsyncAPI
+run-name: ${{ gitea.actor }} is checking the AsyncAPI spec
+on:
+  push:
+    branches:
+      - 'main'
+  pull_request:
+
+jobs:
+  asyncapi:
+    runs-on: cargo-latest
+    steps:
+      - uses: https://github.com/actions/checkout@v3
+
+      # Regenerate from the wire types, then fail if the committed spec differs.
+      - name: Generate spec
+        run: /root/.cargo/bin/cargo run --color=always -p mqttworker-api --features asyncapi --bin gen-asyncapi > asyncapi.generated.json
+
+      - name: Check committed spec is current
+        run: |
+          if ! diff -u mqttworker-api/asyncapi.json asyncapi.generated.json; then
+            echo "mqttworker-api/asyncapi.json is out of date. Regenerate it with:"
+            echo "  cargo run -p mqttworker-api --features asyncapi --bin gen-asyncapi > mqttworker-api/asyncapi.json"
+            exit 1
+          fi
+
+      # Runs the wire-format tests plus the committed_spec_is_current test.
+      - name: Test mqttworker-api
+        run: /root/.cargo/bin/cargo test --color=always -p mqttworker-api --features asyncapi
+
+      # Version is pinned: this tool is downloaded and executed on every run.
+      - name: Validate against the AsyncAPI schema
+        run: npx --yes @asyncapi/cli@6.3.1 validate --fail-severity error asyncapi.generated.json
+
+      - uses: christopherhx/gitea-upload-artifact@v4
+        with:
+          name: asyncapi
+          path: asyncapi.generated.json
