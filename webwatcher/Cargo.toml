@@ -7,6 +7,6 @@ edition = "2024"
 ratatui = "0.30.0"
 crossterm = { version = "0.29.0", features = ["events"] }
 paho-mqtt = "0.14.0"
-tokio = { version = "1.43.0", features = ["full"] }
+tokio = { version = "1.54.2", features = ["full"] }
 mqttworker-api = {path = "../mqttworker-api"}
 chrono = "0.4.39"

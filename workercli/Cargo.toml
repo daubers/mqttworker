@@ -9,4 +9,4 @@ mqttworker-api = {path = "../mqttworker-api"}
 mqtt-common = {path = "../mqtt-common"}
 toml = "1.1.5"
 uuid = "1.22.0"
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
