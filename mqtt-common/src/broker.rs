@@ -1,14 +1,13 @@
 use paho_mqtt as mqtt;
 use paho_mqtt::{AsyncReceiver, Message};
 use serde::{Deserialize, Serialize};
-use crate::messages::{WorkerAnnouncement, WorkerAnnouncementType};
 
 pub struct ConnectedClient {
     pub client: mqtt::AsyncClient,
     pub message_stream: AsyncReceiver<Option<Message>>,
 }
 
-pub async fn connect_client_async(broker: Broker, send_online: bool) -> Result<ConnectedClient, paho_mqtt::Error> {
+pub async fn connect_client_async(broker: Broker) -> Result<ConnectedClient, paho_mqtt::Error> {
     let mqtt_create_opts = mqtt::CreateOptionsBuilder::new()
         .server_uri(broker.broker_uri.clone())
         .mqtt_version(paho_mqtt::MqttVersion::V5)
@@ -31,14 +30,10 @@ pub async fn connect_client_async(broker: Broker, send_online: bool) -> Result<C
         let mqtt_connect_options = mqtt::ConnectOptionsBuilder::new_v5().finalize();
         cli.connect(mqtt_connect_options).await.expect("Can't connect");
     }
-    if send_online {
-        let msg = WorkerAnnouncement::new(None, "worker_tmp_id".to_string(), WorkerAnnouncementType::Online, None);
-        cli.publish(msg.message()).await.expect("Can't publish");
-    }
     Ok(ConnectedClient {client:cli, message_stream: strm})
 }
 
-pub fn connect_client_sync(send_online: bool, broker: &Broker) -> Result<mqtt::Client, paho_mqtt::Error> {
+pub fn connect_client_sync(broker: &Broker) -> Result<mqtt::Client, paho_mqtt::Error> {
     let mqtt_create_opts = mqtt::CreateOptionsBuilder::new()
         .server_uri(broker.broker_uri.clone())
         .mqtt_version(paho_mqtt::MqttVersion::V5)
@@ -58,10 +53,6 @@ pub fn connect_client_sync(send_online: bool, broker: &Broker) -> Result<mqtt::C
     } else {
         let mqtt_connect_options = mqtt::ConnectOptionsBuilder::new_v5().finalize();
         cli.connect(mqtt_connect_options).expect("Can't connect");
-    }
-    if send_online {
-        let msg = WorkerAnnouncement::new(None, "worker_tmp_id".to_string(), WorkerAnnouncementType::Online, None);
-        cli.publish(msg.message()).expect("Can't publish");
     }
     Ok(cli)
 }

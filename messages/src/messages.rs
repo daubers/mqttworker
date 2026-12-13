@@ -6,27 +6,8 @@ use serde_json;
 use paho_mqtt as mqtt;
 use paho_mqtt::Client;
 use uuid::Uuid;
+use mqtt_common::envelope::{Message, MessageConfig, MessageDirection};
 use crate::messages::MessageType::{Announcement, Capabilities, WorkerRequest};
-
-#[derive(Serialize, Deserialize, Debug)]
-pub enum MessageDirection {
-    Request,
-    Response,
-    Broadcast,
-}
-
-#[derive(Serialize, Deserialize, Debug)]
-pub struct Message {
-    pub direction: MessageDirection,
-    pub worker_id: String,
-    pub message_type: String,
-    pub topic: String,
-    pub msg_id: Option<Uuid>,
-}
-
-pub trait MessageConfig {
-    fn message_config(&self) -> &Message;
-}
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct CapabilitiesMessage {

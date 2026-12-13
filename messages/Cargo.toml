@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+mqtt-common = { path = "../mqtt-common" }
 serde = { version = "1.0.228", features = ["derive"] }
 sysinfo = "0.40.5"
 paho-mqtt = "0.14.0"

@@ -3,7 +3,7 @@ mod configuration;
 use std::{env, fs};
 use clap::{Args, Parser, Subcommand};
 use messages::messages::WorkerStartJobMessage;
-use messages::mqtt::{Broker, Credentials};
+use mqtt_common::broker::{Broker, Credentials};
 use crate::configuration::CliConfig;
 
 #[derive(Debug, Parser)] // requires `derive` feature
@@ -77,7 +77,7 @@ fn load_broker_config(path_to_config: Option<String>) -> Broker {
 fn main() {
     let cli = Cli::parse();
     let config = CliConfig::from_file(&cli.global_opts.configuration_file_path);
-    let mqttc = messages::mqtt::connect_client_sync(false, &config.broker).expect("Can't connect sync mqtt client");
+    let mqttc = mqtt_common::broker::connect_client_sync(&config.broker).expect("Can't connect sync mqtt client");
     match cli.command {
         Commands::Job { job_commands } => {
             match job_commands {

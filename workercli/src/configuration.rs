@@ -1,5 +1,5 @@
 use std::fs;
-use messages::mqtt::Broker;
+use mqtt_common::broker::Broker;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone)]

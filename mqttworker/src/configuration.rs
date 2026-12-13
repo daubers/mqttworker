@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 use serde::{Serialize, Deserialize};
-use messages::mqtt::Broker;
+use mqtt_common::broker::Broker;
 
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Config {
