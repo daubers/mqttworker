@@ -38,6 +38,9 @@
       "messages": {
         "WorkerRequestMessage": {
           "$ref": "#/components/messages/WorkerRequestMessage"
+        },
+        "WorkerRequestQuery": {
+          "$ref": "#/components/messages/WorkerRequestQuery"
         }
       }
     },
@@ -98,6 +101,24 @@
       "messages": [
         {
           "$ref": "#/channels/request/messages/WorkerRequestMessage"
+        }
+      ],
+      "bindings": {
+        "mqtt": {
+          "qos": 1,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      }
+    },
+    "receiveRequestQuery": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/request"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/request/messages/WorkerRequestQuery"
         }
       ],
       "bindings": {
@@ -242,6 +263,34 @@
           }
         }
       },
+      "WorkerRequestQuery": {
+        "name": "WorkerRequestQuery",
+        "title": "WorkerRequestQuery",
+        "contentType": "application/json",
+        "payload": {
+          "type": "object",
+          "properties": {
+            "message_config": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "query_type": {
+              "$ref": "#/components/schemas/WorkerRequestQueryType"
+            }
+          },
+          "required": [
+            "message_config",
+            "query_type"
+          ],
+          "title": "WorkerRequestQuery",
+          "$schema": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "bindings": {
+          "mqtt": {
+            "contentType": "application/json",
+            "bindingVersion": "0.2.0"
+          }
+        }
+      },
       "WorkerStartJobMessage": {
         "name": "WorkerStartJobMessage",
         "title": "WorkerStartJobMessage",
@@ -321,6 +370,64 @@
           "ShutdownUnexpected",
           "ShutdownExpected"
         ]
+      },
+      "WorkerRequestJobStatus": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "job_id"
+        ]
+      },
+      "WorkerRequestQueryType": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "RunJob": {
+                "$ref": "#/components/schemas/WorkerRequestRunJob"
+              }
+            },
+            "required": [
+              "RunJob"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "JobStatus": {
+                "$ref": "#/components/schemas/WorkerRequestJobStatus"
+              }
+            },
+            "required": [
+              "JobStatus"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Shutdown": {
+                "$ref": "#/components/schemas/WorkerRequestShutdown"
+              }
+            },
+            "required": [
+              "Shutdown"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "WorkerRequestRunJob": {
+        "type": "object"
+      },
+      "WorkerRequestShutdown": {
+        "type": "object"
       }
     }
   }

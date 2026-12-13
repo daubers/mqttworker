@@ -118,9 +118,20 @@ pub enum WorkerRequestQueryType {
 }
 
 #[derive(Serialize, Deserialize, Debug, JsonSchema)]
+#[cfg_attr(feature = "asyncapi", derive(asyncapi_rust::ToAsyncApiMessage))]
+#[cfg_attr(feature = "asyncapi", asyncapi(mqtt(content_type = "application/json", binding_version = "0.2.0")))]
 pub struct WorkerRequestQuery {
     pub message_config: Message,
     pub query_type: WorkerRequestQueryType,
+}
+
+impl MessageConfig for WorkerRequestQuery {
+    fn message_config(&self) -> &Message {
+        &self.message_config
+    }
+}
+impl MqttMessage for WorkerRequestQuery {
+    const CHANNEL: &'static str = REQUEST_TOPIC;
 }
 
 #[derive(Serialize, Deserialize, Debug, JsonSchema)]
