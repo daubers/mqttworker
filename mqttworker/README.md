@@ -32,18 +32,18 @@ node_name = "worker-01"
 [broker]
 broker_uri = "mqtt://localhost:1883"
 broker_authenticate = false
-topics = ["workers/worker-01/#"]
+topics = ["/workers/worker-01/#"]
 ```
 
 - `node_name` — this worker's identity. It is used to build the topic this
   worker subscribes to and listens for commands on
-  (`workers/<node_name>/<cmd>`).
+  (`/workers/<node_name>/<cmd>`).
 - `broker.broker_authenticate` — defaults to `true`; set `false` for an
   unauthenticated broker.
 - `broker.credentials` — optional `{ username, password }`, required when
   `broker_authenticate` is `true`.
 - `broker.topics` — topics this worker subscribes to (typically
-  `workers/<node_name>/#`).
+  `/workers/<node_name>/#`).
 
 ## Job definition file
 
@@ -76,12 +76,12 @@ On startup, `mqttworker`:
 2. Immediately runs the first task from `--job-definition-file`.
 3. Schedules a job (every 5 seconds) that opens a short-lived MQTT
    connection and publishes a `CapabilitiesMessage` to
-   `workers/capabilities`.
-4. Listens for messages matching `workers/<node_name>/<cmd>`:
+   `/workers/capabilities`.
+4. Listens for messages matching `/workers/<node_name>/<cmd>`:
    - `startjob` — parses the message payload as a `WorkerStartJobMessage`,
      extracts the job definition from its `workflow` field, and runs it in
      a new Docker container, streaming stdout to
-     `workers/jobs/<job_id>/<task_id>/stdout`.
+     `/workers/jobs/<job_id>/<task_id>/stdout`.
    - `stopjob` — logged only; not yet implemented.
 5. Shuts down the scheduler cleanly on `SIGINT`, `SIGTERM`, or `SIGHUP`.
 6. Automatically retries reconnecting to the broker (every 10s) if the
@@ -92,7 +92,8 @@ On startup, `mqttworker`:
 - [`paho-mqtt`](https://crates.io/crates/paho-mqtt) — MQTT client.
 - [`bollard`](https://crates.io/crates/bollard) — Docker Engine API client.
 - [`tokio-cron-scheduler`](https://crates.io/crates/tokio-cron-scheduler) — scheduling the periodic capabilities announcement.
-- [`messages`](../messages) — shared message types and MQTT connection helpers.
+- [`mqttworker-api`](../mqttworker-api) — the worker's message types and AsyncAPI spec.
+- [`mqtt-common`](../mqtt-common) — MQTT connection helpers and broker configuration.
 
 ## Roadmap
 
@@ -107,7 +108,7 @@ acceptance criteria):
 | [`MW-7`](https://pm.daubney.dev/issue/MW-7) | Fixed | Make the worker async with tokio, to support `bollard`. |
 | [`MW-6`](https://pm.daubney.dev/issue/MW-6) | Fixed | Read configuration from a file instead of hardcoded values (broker URI, credentials, auth toggle, topics, node name). |
 | [`MW-3`](https://pm.daubney.dev/issue/MW-3) | Fixed | Execute jobs in Docker containers — see `src/containers.rs::run_task`. |
-| [`MW-2`](https://pm.daubney.dev/issue/MW-2) | Fixed | Job assignment — solved differently than originally specced: dispatch on a `workers/<node_name>/<cmd>` regex (`startjob`/`stopjob`) rather than a single `.../request` topic. |
+| [`MW-2`](https://pm.daubney.dev/issue/MW-2) | Fixed | Job assignment — solved differently than originally specced: dispatch on a `/workers/<node_name>/<cmd>` regex (`startjob`/`stopjob`) rather than a single `.../request` topic. |
 | [`MW-1`](https://pm.daubney.dev/issue/MW-1) | Open | Generate and persist a per-worker UUID as its identity. Not done — identity is still just the `node_name` string from the config file. |
 | [`MW-4`](https://pm.daubney.dev/issue/MW-4) | Open | Report job status (`started`/`completed`/`failed`, exit code, timestamp) over MQTT. Not done — only raw container stdout is published. |
 | [`MW-5`](https://pm.daubney.dev/issue/MW-5) | Open | Graceful shutdown via an MQTT `Shutdown` command. Partially done — OS signal handling (`SIGINT`/`SIGTERM`/`SIGHUP`) shuts the scheduler down, but there's no MQTT-triggered shutdown command or `ShutdownExpected` announcement. |

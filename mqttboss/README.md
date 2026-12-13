@@ -15,7 +15,7 @@ cargo run -p mqttboss
 
 The broker host, client id, and topic are currently hardcoded in
 `src/main.rs` (`localhost:1883`, client id `boss`, subscribed to
-`workers/#`) rather than read from a configuration file.
+`/workers/#`) rather than read from a configuration file.
 
 ## Database setup
 
@@ -65,8 +65,8 @@ The `workers` table (see [`src/schema.rs`](src/schema.rs)):
 ## Message handling
 
 `src/messaging/workers.rs::process_message` is called for every MQTT
-message received on `workers/#`. It uses
-[`messages::messages::process_message`](../messages) to decode the payload
+message received on `/workers/#`. It uses
+[`mqttworker_api::parse_message`](../mqttworker-api) to decode the payload
 and then:
 
 - **Capabilities** message: creates a `workers` row if one doesn't already
@@ -98,11 +98,12 @@ mqttboss = { path = "../mqttboss" }
 - [`dotenvy`](https://crates.io/crates/dotenvy) — loads `DATABASE_URL` from `.env`.
 - [`paho-mqtt`](https://crates.io/crates/paho-mqtt) — MQTT client (synchronous).
 - [`cron_tab`](https://crates.io/crates/cron_tab) — scheduling (see `src/scheduler.rs`; currently unused/dead code).
-- [`messages`](../messages) — shared message types.
+- [`mqttworker-api`](../mqttworker-api) — the worker's message types.
+- [`mqtt-common`](../mqtt-common) — shared envelope trait (`MessageConfig`).
 
 ## Further documentation
 
 There's no dedicated wiki page for this crate, but the
 [Mqttworker wiki page](https://wiki.daubney.dev/wiki/Mqttworker) covers its
-role, the `workers/#` topic subscription, and the `workers` table schema
+role, the `/workers/#` topic subscription, and the `workers` table schema
 (consistent with `src/schema.rs`).

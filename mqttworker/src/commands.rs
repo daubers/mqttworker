@@ -1,10 +1,10 @@
 use std::sync::Arc;
 use crate::configuration::{JobDefinition, Task};
 use crate::containers::run_task;
-use messages::messages::WorkerStartJobMessage;
+use mqttworker_api::WorkerStartJobMessage;
 use paho_mqtt::Message;
 use regex::Captures;
-use messages::mqtt::ConnectedClient;
+use mqtt_common::broker::ConnectedClient;
 
 pub async fn start_job(msg: &Message, cmd: Captures<'_>, mqttc: Arc<ConnectedClient>) {
     let command = cmd.name("cmd").unwrap().as_str();

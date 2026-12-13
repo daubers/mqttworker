@@ -9,7 +9,7 @@ use paho_mqtt::message;
 use tokio::spawn;
 use termion::raw::IntoRawMode;
 use tokio::io::{AsyncWriteExt};
-use messages::mqtt::ConnectedClient;
+use mqtt_common::broker::ConnectedClient;
 use crate::configuration::Task;
 
 pub async fn run_task(task_definition: Task, mqttc: Arc<ConnectedClient>, parent_id: Option<String>){
@@ -18,10 +18,10 @@ pub async fn run_task(task_definition: Task, mqttc: Arc<ConnectedClient>, parent
     // This is a very rough and ready default
     let topic = match parent_id {
         None => {
-            format!("workers/jobs/{}/{}_{}", uuid::Uuid::new_v4().to_string(),"0".to_string(), uuid::Uuid::new_v4().to_string())
+            format!("/workers/jobs/{}/{}_{}", uuid::Uuid::new_v4().to_string(),"0".to_string(), uuid::Uuid::new_v4().to_string())
         },
         Some(id) => {
-            format!("workers/jobs/{}/{}_{}", uuid::Uuid::new_v4().to_string(), id, uuid::Uuid::new_v4().to_string())
+            format!("/workers/jobs/{}/{}_{}", uuid::Uuid::new_v4().to_string(), id, uuid::Uuid::new_v4().to_string())
         }
     };
     let docker = Docker::connect_with_socket_defaults().unwrap();

@@ -2,7 +2,7 @@
 use crate::schema::*;
 #[allow(unused)]
 use diesel::*;
-use messages::messages::MessageConfig;
+use mqtt_common::envelope::MessageConfig;
 
 pub type ConnectionType = PgConnection;
 
