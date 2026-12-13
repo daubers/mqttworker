@@ -21,7 +21,7 @@ id `webwatcher_tui` and subscribes to every topic (`#`).
 - The top pane shows connection status and a running log of received
   messages, one per line, timestamped to the microsecond.
 - Messages recognized by
-  [`messages::messages::process_message`](../messages) (announcements,
+  [`mqttworker_api::parse_message`](../mqttworker-api) (announcements,
   capabilities, worker requests) are pretty-printed as their decoded Rust
   struct; unrecognized payloads are shown as raw text.
 - The middle pane shows a live per-topic message count.
@@ -39,7 +39,7 @@ id `webwatcher_tui` and subscribes to every topic (`#`).
 
 - [`ratatui`](https://crates.io/crates/ratatui) / [`crossterm`](https://crates.io/crates/crossterm) — terminal UI and input handling.
 - [`paho-mqtt`](https://crates.io/crates/paho-mqtt) — MQTT client.
-- [`messages`](../messages) — shared message types, used to decode known message payloads for display.
+- [`mqttworker-api`](../mqttworker-api) — message types, used to decode known message payloads for display.
 
 ## Further documentation
 

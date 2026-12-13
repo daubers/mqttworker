@@ -25,7 +25,7 @@ topics = []
 ```
 
 - `client_name` — the worker id this CLI publishes as in message envelopes.
-- `broker` — see [`messages::mqtt::Broker`](../messages) for all fields
+- `broker` — see [`mqtt_common::broker::Broker`](../mqtt-common) for all fields
   (URI, optional authentication credentials, subscribed topics — topics
   are unused by this CLI, which only publishes).
 
@@ -52,7 +52,8 @@ Notes on the current implementation:
 ## Dependencies of note
 
 - [`clap`](https://crates.io/crates/clap) (derive, env features) — argument parsing.
-- [`messages`](../messages) — shared message types and the synchronous MQTT connection helper (`connect_client_sync`).
+- [`mqttworker-api`](../mqttworker-api) — `WorkerStartJobMessage`.
+- [`mqtt-common`](../mqtt-common) — the synchronous MQTT connection helper (`connect_client_sync`).
 
 ## Further documentation
 

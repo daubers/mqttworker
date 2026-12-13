@@ -66,7 +66,7 @@ The `workers` table (see [`src/schema.rs`](src/schema.rs)):
 
 `src/messaging/workers.rs::process_message` is called for every MQTT
 message received on `/workers/#`. It uses
-[`messages::messages::process_message`](../messages) to decode the payload
+[`mqttworker_api::parse_message`](../mqttworker-api) to decode the payload
 and then:
 
 - **Capabilities** message: creates a `workers` row if one doesn't already
@@ -98,7 +98,8 @@ mqttboss = { path = "../mqttboss" }
 - [`dotenvy`](https://crates.io/crates/dotenvy) — loads `DATABASE_URL` from `.env`.
 - [`paho-mqtt`](https://crates.io/crates/paho-mqtt) — MQTT client (synchronous).
 - [`cron_tab`](https://crates.io/crates/cron_tab) — scheduling (see `src/scheduler.rs`; currently unused/dead code).
-- [`messages`](../messages) — shared message types.
+- [`mqttworker-api`](../mqttworker-api) — the worker's message types.
+- [`mqtt-common`](../mqtt-common) — shared envelope trait (`MessageConfig`).
 
 ## Further documentation
 

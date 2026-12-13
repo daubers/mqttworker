@@ -92,7 +92,8 @@ On startup, `mqttworker`:
 - [`paho-mqtt`](https://crates.io/crates/paho-mqtt) — MQTT client.
 - [`bollard`](https://crates.io/crates/bollard) — Docker Engine API client.
 - [`tokio-cron-scheduler`](https://crates.io/crates/tokio-cron-scheduler) — scheduling the periodic capabilities announcement.
-- [`messages`](../messages) — shared message types and MQTT connection helpers.
+- [`mqttworker-api`](../mqttworker-api) — the worker's message types and AsyncAPI spec.
+- [`mqtt-common`](../mqtt-common) — MQTT connection helpers and broker configuration.
 
 ## Roadmap
 
