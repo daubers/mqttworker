@@ -10,13 +10,19 @@ use uuid::Uuid;
 pub const CAPABILITIES_TOPIC: &str = "workers/capabilities";
 pub const ANNOUNCEMENTS_TOPIC: &str = "workers/announcements";
 pub const REQUEST_TOPIC: &str = "/workers/request";
+pub const START_JOB_CHANNEL: &str = "workers/{workerId}/startjob";
+
+#[cfg(feature = "asyncapi")]
+pub mod asyncapi;
 
 /// Topic a given worker listens on for start-job commands.
 pub fn start_job_topic(target_worker_id: &str) -> String {
-    format!("workers/{target_worker_id}/startjob")
+    START_JOB_CHANNEL.replace("{workerId}", target_worker_id)
 }
 
 #[derive(Serialize, Deserialize, Debug, JsonSchema)]
+#[cfg_attr(feature = "asyncapi", derive(asyncapi_rust::ToAsyncApiMessage))]
+#[cfg_attr(feature = "asyncapi", asyncapi(mqtt(content_type = "application/json", binding_version = "0.2.0")))]
 pub struct CapabilitiesMessage {
     pub message_config: Message,
     pub available_memory: u64,
@@ -48,7 +54,9 @@ impl MessageConfig for CapabilitiesMessage {
         &self.message_config
     }
 }
-impl MqttMessage for CapabilitiesMessage {}
+impl MqttMessage for CapabilitiesMessage {
+    const CHANNEL: &'static str = CAPABILITIES_TOPIC;
+}
 
 #[derive(Serialize, Deserialize, Debug, JsonSchema)]
 pub enum WorkerAnnouncementType {
@@ -58,6 +66,8 @@ pub enum WorkerAnnouncementType {
 }
 
 #[derive(Serialize, Deserialize, Debug, JsonSchema)]
+#[cfg_attr(feature = "asyncapi", derive(asyncapi_rust::ToAsyncApiMessage))]
+#[cfg_attr(feature = "asyncapi", asyncapi(mqtt(content_type = "application/json", binding_version = "0.2.0")))]
 pub struct WorkerAnnouncement {
     pub message_config: Message,
     pub broadcast_interval: Option<u64>,
@@ -85,7 +95,9 @@ impl MessageConfig for WorkerAnnouncement {
         &self.message_config
     }
 }
-impl MqttMessage for WorkerAnnouncement {}
+impl MqttMessage for WorkerAnnouncement {
+    const CHANNEL: &'static str = ANNOUNCEMENTS_TOPIC;
+}
 
 #[derive(Serialize, Deserialize, Debug, JsonSchema)]
 pub struct WorkerRequestRunJob {}
@@ -112,6 +124,8 @@ pub struct WorkerRequestQuery {
 }
 
 #[derive(Serialize, Deserialize, Debug, JsonSchema)]
+#[cfg_attr(feature = "asyncapi", derive(asyncapi_rust::ToAsyncApiMessage))]
+#[cfg_attr(feature = "asyncapi", asyncapi(mqtt(content_type = "application/json", binding_version = "0.2.0")))]
 pub struct WorkerRequestMessage {
     pub message_config: Message,
     pub query: String,
@@ -137,9 +151,13 @@ impl MessageConfig for WorkerRequestMessage {
         &self.message_config
     }
 }
-impl MqttMessage for WorkerRequestMessage {}
+impl MqttMessage for WorkerRequestMessage {
+    const CHANNEL: &'static str = REQUEST_TOPIC;
+}
 
 #[derive(Serialize, Deserialize, Debug, JsonSchema)]
+#[cfg_attr(feature = "asyncapi", derive(asyncapi_rust::ToAsyncApiMessage))]
+#[cfg_attr(feature = "asyncapi", asyncapi(mqtt(content_type = "application/json", binding_version = "0.2.0")))]
 pub struct WorkerStartJobMessage {
     pub message_config: Message,
     pub workflow: String,
@@ -167,7 +185,9 @@ impl MessageConfig for WorkerStartJobMessage {
         &self.message_config
     }
 }
-impl MqttMessage for WorkerStartJobMessage {}
+impl MqttMessage for WorkerStartJobMessage {
+    const CHANNEL: &'static str = START_JOB_CHANNEL;
+}
 
 #[derive(Debug)]
 pub enum MessageType {

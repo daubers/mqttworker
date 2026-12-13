@@ -1,0 +1,327 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "mqttworker",
+    "version": "0.1.0",
+    "description": "Messages published and consumed by mqttworker"
+  },
+  "servers": {
+    "broker": {
+      "host": "localhost:1883",
+      "protocol": "mqtt",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0"
+        }
+      }
+    }
+  },
+  "channels": {
+    "capabilities": {
+      "address": "workers/capabilities",
+      "messages": {
+        "CapabilitiesMessage": {
+          "$ref": "#/components/messages/CapabilitiesMessage"
+        }
+      }
+    },
+    "announcements": {
+      "address": "workers/announcements",
+      "messages": {
+        "WorkerAnnouncement": {
+          "$ref": "#/components/messages/WorkerAnnouncement"
+        }
+      }
+    },
+    "request": {
+      "address": "/workers/request",
+      "messages": {
+        "WorkerRequestMessage": {
+          "$ref": "#/components/messages/WorkerRequestMessage"
+        }
+      }
+    },
+    "startJob": {
+      "address": "workers/{workerId}/startjob",
+      "messages": {
+        "WorkerStartJobMessage": {
+          "$ref": "#/components/messages/WorkerStartJobMessage"
+        }
+      },
+      "parameters": {
+        "workerId": {}
+      }
+    }
+  },
+  "operations": {
+    "publishCapabilities": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/capabilities"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/capabilities/messages/CapabilitiesMessage"
+        }
+      ],
+      "bindings": {
+        "mqtt": {
+          "qos": 1,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      }
+    },
+    "publishAnnouncement": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/announcements"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/announcements/messages/WorkerAnnouncement"
+        }
+      ],
+      "bindings": {
+        "mqtt": {
+          "qos": 1,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      }
+    },
+    "receiveRequest": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/request"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/request/messages/WorkerRequestMessage"
+        }
+      ],
+      "bindings": {
+        "mqtt": {
+          "qos": 1,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      }
+    },
+    "receiveStartJob": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/startJob"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/startJob/messages/WorkerStartJobMessage"
+        }
+      ],
+      "bindings": {
+        "mqtt": {
+          "qos": 1,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      }
+    }
+  },
+  "components": {
+    "messages": {
+      "CapabilitiesMessage": {
+        "name": "CapabilitiesMessage",
+        "title": "CapabilitiesMessage",
+        "contentType": "application/json",
+        "payload": {
+          "type": "object",
+          "properties": {
+            "architecture": {
+              "type": "string"
+            },
+            "available_memory": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "gpus": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "message_config": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "num_cores": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "message_config",
+            "available_memory",
+            "num_cores",
+            "architecture"
+          ],
+          "title": "CapabilitiesMessage",
+          "$schema": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "bindings": {
+          "mqtt": {
+            "contentType": "application/json",
+            "bindingVersion": "0.2.0"
+          }
+        }
+      },
+      "WorkerAnnouncement": {
+        "name": "WorkerAnnouncement",
+        "title": "WorkerAnnouncement",
+        "contentType": "application/json",
+        "payload": {
+          "type": "object",
+          "properties": {
+            "announcement_type": {
+              "$ref": "#/components/schemas/WorkerAnnouncementType"
+            },
+            "broadcast_interval": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0
+            },
+            "message_config": {
+              "$ref": "#/components/schemas/Message"
+            }
+          },
+          "required": [
+            "message_config",
+            "announcement_type"
+          ],
+          "title": "WorkerAnnouncement",
+          "$schema": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "bindings": {
+          "mqtt": {
+            "contentType": "application/json",
+            "bindingVersion": "0.2.0"
+          }
+        }
+      },
+      "WorkerRequestMessage": {
+        "name": "WorkerRequestMessage",
+        "title": "WorkerRequestMessage",
+        "contentType": "application/json",
+        "payload": {
+          "type": "object",
+          "properties": {
+            "message_config": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "message_config",
+            "query"
+          ],
+          "title": "WorkerRequestMessage",
+          "$schema": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "bindings": {
+          "mqtt": {
+            "contentType": "application/json",
+            "bindingVersion": "0.2.0"
+          }
+        }
+      },
+      "WorkerStartJobMessage": {
+        "name": "WorkerStartJobMessage",
+        "title": "WorkerStartJobMessage",
+        "contentType": "application/json",
+        "payload": {
+          "type": "object",
+          "properties": {
+            "message_config": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "target_worker_id": {
+              "type": "string"
+            },
+            "workflow": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "message_config",
+            "workflow",
+            "target_worker_id"
+          ],
+          "title": "WorkerStartJobMessage",
+          "$schema": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "bindings": {
+          "mqtt": {
+            "contentType": "application/json",
+            "bindingVersion": "0.2.0"
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Message": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "$ref": "#/components/schemas/MessageDirection"
+          },
+          "message_type": {
+            "type": "string"
+          },
+          "msg_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "worker_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "direction",
+          "worker_id",
+          "message_type",
+          "topic"
+        ]
+      },
+      "MessageDirection": {
+        "type": "string",
+        "enum": [
+          "Request",
+          "Response",
+          "Broadcast"
+        ]
+      },
+      "WorkerAnnouncementType": {
+        "type": "string",
+        "enum": [
+          "Online",
+          "ShutdownUnexpected",
+          "ShutdownExpected"
+        ]
+      }
+    }
+  }
+}
