@@ -15,7 +15,7 @@ pub mod diesel {
 fn main() {
     let hostname = "localhost";
     let client_id = "boss";
-    let topic = "workers/#".to_string();
+    let topic = "/workers/#".to_string();
     let qos = 1;
     let _username = "RustClient";
     let _password = "RustPwd";

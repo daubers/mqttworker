@@ -41,7 +41,7 @@ async fn main() {
     let conf_file = args.configuration_file.clone();
 
 
-    let worker_topic_regex = Regex::new(&*(r"workers/".to_string() + &configuration.node_name.to_string() + &r"/(?<cmd>([a-z]?[A-Z]?[0-9]?)+)".to_string())).unwrap();
+    let worker_topic_regex = Regex::new(&*(r"/workers/".to_string() + &configuration.node_name.to_string() + &r"/(?<cmd>([a-z]?[A-Z]?[0-9]?)+)".to_string())).unwrap();
     println!("Worker topic regex: {:#?}", worker_topic_regex);
 
     let tasks: Task = match JobDefinition::new(&args.job_definition_file).job.first_key_value() {

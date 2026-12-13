@@ -18,7 +18,7 @@
   },
   "channels": {
     "capabilities": {
-      "address": "workers/capabilities",
+      "address": "/workers/capabilities",
       "messages": {
         "CapabilitiesMessage": {
           "$ref": "#/components/messages/CapabilitiesMessage"
@@ -26,7 +26,7 @@
       }
     },
     "announcements": {
-      "address": "workers/announcements",
+      "address": "/workers/announcements",
       "messages": {
         "WorkerAnnouncement": {
           "$ref": "#/components/messages/WorkerAnnouncement"
@@ -45,7 +45,7 @@
       }
     },
     "startJob": {
-      "address": "workers/{workerId}/startjob",
+      "address": "/workers/{workerId}/startjob",
       "messages": {
         "WorkerStartJobMessage": {
           "$ref": "#/components/messages/WorkerStartJobMessage"

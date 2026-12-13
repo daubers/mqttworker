@@ -7,10 +7,10 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-pub const CAPABILITIES_TOPIC: &str = "workers/capabilities";
-pub const ANNOUNCEMENTS_TOPIC: &str = "workers/announcements";
+pub const CAPABILITIES_TOPIC: &str = "/workers/capabilities";
+pub const ANNOUNCEMENTS_TOPIC: &str = "/workers/announcements";
 pub const REQUEST_TOPIC: &str = "/workers/request";
-pub const START_JOB_CHANNEL: &str = "workers/{workerId}/startjob";
+pub const START_JOB_CHANNEL: &str = "/workers/{workerId}/startjob";
 
 #[cfg(feature = "asyncapi")]
 pub mod asyncapi;
@@ -214,8 +214,7 @@ pub fn parse_message(topic: &str, payload: &str) -> Option<MessageType> {
     match topic {
         ANNOUNCEMENTS_TOPIC => Some(MessageType::Announcement(serde_json::from_str(payload).unwrap())),
         CAPABILITIES_TOPIC => Some(MessageType::Capabilities(serde_json::from_str(payload).unwrap())),
-        // NB: the dispatch topic has no leading slash, unlike REQUEST_TOPIC (existing mismatch).
-        "workers/request" => Some(MessageType::WorkerRequest(serde_json::from_str(payload).unwrap())),
+        REQUEST_TOPIC => Some(MessageType::WorkerRequest(serde_json::from_str(payload).unwrap())),
         _ => None,
     }
 }
@@ -251,7 +250,21 @@ mod tests {
     #[test]
     fn start_job_topic_is_per_worker() {
         let msg = WorkerStartJobMessage::new("cli".into(), "sample1".into(), Uuid::nil(), "wf".into());
-        assert_eq!(msg.message_config.topic, "workers/sample1/startjob");
+        assert_eq!(msg.message_config.topic, "/workers/sample1/startjob");
+    }
+
+    #[test]
+    fn every_topic_has_a_leading_slash() {
+        for t in [CAPABILITIES_TOPIC, ANNOUNCEMENTS_TOPIC, REQUEST_TOPIC, START_JOB_CHANNEL] {
+            assert!(t.starts_with("/workers/"), "{t}");
+        }
+    }
+
+    #[test]
+    fn request_topic_dispatches() {
+        let msg = WorkerRequestMessage::new("w1".into(), Uuid::nil(), "q".into());
+        let json = serde_json::to_string(&msg).unwrap();
+        assert!(matches!(parse_message(REQUEST_TOPIC, &json), Some(MessageType::WorkerRequest(_))));
     }
 
     #[test]

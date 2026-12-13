@@ -41,7 +41,7 @@ cargo run -p workercli -- job run --job-file-path job.toml
 
 The job file's contents are sent verbatim as the `workflow` field of a
 `WorkerStartJobMessage` (see the [`mqttworker` README](../mqttworker) for
-the job definition format), published to `workers/sample1/startjob`.
+the job definition format), published to `/workers/sample1/startjob`.
 
 Notes on the current implementation:
 - The target worker id is hardcoded to `sample1` rather than taken from a

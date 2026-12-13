@@ -19,8 +19,8 @@ Each has its own README with more detail; the table below links to them.
 | Crate/app | Type | Purpose |
 |---|---|---|
 | [`messages`](messages/README.md) | library | Shared MQTT message types (capabilities, announcements, job requests) and MQTT connection helpers used by every other crate. |
-| [`mqttworker`](mqttworker/README.md) | binary | The worker agent. Connects to the broker, periodically announces its capabilities, listens for job commands on `workers/<node_name>/...`, and runs jobs in Docker containers (via [Bollard](https://github.com/fussybeaver/bollard)), streaming container output back over MQTT. |
-| [`mqttboss`](mqttboss/README.md) | binary + library | Subscribes to `workers/#`, tracks worker state (capabilities, availability, last-seen) and persists it to Postgres via [Diesel](https://diesel.rs/). |
+| [`mqttworker`](mqttworker/README.md) | binary | The worker agent. Connects to the broker, periodically announces its capabilities, listens for job commands on `/workers/<node_name>/...`, and runs jobs in Docker containers (via [Bollard](https://github.com/fussybeaver/bollard)), streaming container output back over MQTT. |
+| [`mqttboss`](mqttboss/README.md) | binary + library | Subscribes to `/workers/#`, tracks worker state (capabilities, availability, last-seen) and persists it to Postgres via [Diesel](https://diesel.rs/). |
 | [`web`](web/README.md) | binary | An HTTP/OpenAPI service (built with [Poem](https://github.com/poem-web/poem)) that exposes worker state from Postgres and can publish MQTT messages. Includes a Swagger UI. |
 | [`webwatcher`](webwatcher/README.md) | binary | A terminal UI (built with [Ratatui](https://ratatui.rs/)) that subscribes to all MQTT topics (`#`) and shows a live, scrollable log plus per-topic message counts. |
 | [`workercli`](workercli/README.md) | binary | A command-line client for submitting jobs to a worker over MQTT. |
@@ -29,11 +29,11 @@ Each has its own README with more detail; the table below links to them.
 ### How a job runs
 
 1. A client (`workercli`, or anything else publishing to the right topic)
-   sends a `startjob` message to `workers/<node_name>/startjob` containing a
+   sends a `startjob` message to `/workers/<node_name>/startjob` containing a
    job definition (as a TOML string) and a target worker id.
 2. The targeted `mqttworker` instance parses the job definition, pulls the
    configured Docker image, starts a container, and streams the container's
-   stdin/stdout, publishing output to `workers/jobs/<job_id>/<task_id>/stdout`.
+   stdin/stdout, publishing output to `/workers/jobs/<job_id>/<task_id>/stdout`.
 3. `mqttboss` and `webwatcher` observe worker/job activity on the broker;
    `mqttboss` persists worker capability/availability data to Postgres, and
    `web` serves that data over HTTP.
@@ -81,7 +81,7 @@ node_name = "worker-01"
 [broker]
 broker_uri = "mqtt://localhost:1883"
 broker_authenticate = false
-topics = ["workers/worker-01/#"]
+topics = ["/workers/worker-01/#"]
 ```
 
 `job.toml` (also the format sent in a `startjob` message payload's
@@ -97,8 +97,8 @@ cmds = ["echo hello", "uname -a"]
 ```
 
 On startup the worker runs the first task in the job definition once, then
-announces its capabilities to `workers/capabilities` every 5 seconds and
-listens for further commands on `workers/<node_name>/<cmd>`
+announces its capabilities to `/workers/capabilities` every 5 seconds and
+listens for further commands on `/workers/<node_name>/<cmd>`
 (`startjob` / `stopjob`).
 
 ### Boss (`mqttboss`) and web API (`web`)
@@ -118,7 +118,7 @@ diesel migration run
 ```
 
 Then run the boss (connects to `localhost:1883` and subscribes to
-`workers/#`):
+`/workers/#`):
 
 ```bash
 cargo run -p mqttboss
@@ -165,11 +165,11 @@ Use the arrow keys or mouse wheel to scroll, and `q` to quit.
 
 | Topic | Published by | Purpose |
 |---|---|---|
-| `workers/announcements` | any worker | Online/offline announcements. |
-| `workers/capabilities` | `mqttworker` | Periodic capability broadcast (CPU, memory, architecture). |
-| `workers/<node_name>/startjob` | job clients | Request a worker to start a job. |
-| `workers/<node_name>/stopjob` | job clients | Request a worker to stop a job (not yet implemented). |
-| `workers/jobs/<job_id>/<task_id>/stdout` | `mqttworker` | Streamed stdout from a running job container. |
+| `/workers/announcements` | any worker | Online/offline announcements. |
+| `/workers/capabilities` | `mqttworker` | Periodic capability broadcast (CPU, memory, architecture). |
+| `/workers/<node_name>/startjob` | job clients | Request a worker to start a job. |
+| `/workers/<node_name>/stopjob` | job clients | Request a worker to stop a job (not yet implemented). |
+| `/workers/jobs/<job_id>/<task_id>/stdout` | `mqttworker` | Streamed stdout from a running job container. |
 
 ## Further documentation
 

@@ -15,7 +15,7 @@ cargo run -p mqttboss
 
 The broker host, client id, and topic are currently hardcoded in
 `src/main.rs` (`localhost:1883`, client id `boss`, subscribed to
-`workers/#`) rather than read from a configuration file.
+`/workers/#`) rather than read from a configuration file.
 
 ## Database setup
 
@@ -65,7 +65,7 @@ The `workers` table (see [`src/schema.rs`](src/schema.rs)):
 ## Message handling
 
 `src/messaging/workers.rs::process_message` is called for every MQTT
-message received on `workers/#`. It uses
+message received on `/workers/#`. It uses
 [`messages::messages::process_message`](../messages) to decode the payload
 and then:
 
@@ -104,5 +104,5 @@ mqttboss = { path = "../mqttboss" }
 
 There's no dedicated wiki page for this crate, but the
 [Mqttworker wiki page](https://wiki.daubney.dev/wiki/Mqttworker) covers its
-role, the `workers/#` topic subscription, and the `workers` table schema
+role, the `/workers/#` topic subscription, and the `workers` table schema
 (consistent with `src/schema.rs`).
