@@ -1675,18 +1675,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "messages"
-version = "0.1.0"
-dependencies = [
- "mqtt-common",
- "paho-mqtt",
- "serde",
- "serde_json",
- "sysinfo",
- "uuid",
-]
-
-[[package]]
 name = "mime"
 version = "0.3.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1717,6 +1705,7 @@ dependencies = [
  "paho-mqtt",
  "schemars",
  "serde",
+ "serde_json",
  "uuid",
 ]
 
@@ -1728,8 +1717,8 @@ dependencies = [
  "cron_tab",
  "diesel",
  "dotenvy",
- "messages",
  "mqtt-common",
+ "mqttworker-api",
  "paho-mqtt",
  "serde",
  "serde_json",
@@ -1742,17 +1731,29 @@ dependencies = [
  "bollard",
  "clap",
  "futures-util",
- "messages",
  "mqtt-common",
+ "mqttworker-api",
  "paho-mqtt",
  "regex",
  "serde",
  "serde_json",
  "smol",
+ "sysinfo",
  "termion",
  "tokio",
  "tokio-cron-scheduler",
  "toml",
+ "uuid",
+]
+
+[[package]]
+name = "mqttworker-api"
+version = "0.1.0"
+dependencies = [
+ "mqtt-common",
+ "schemars",
+ "serde",
+ "serde_json",
  "uuid",
 ]
 
@@ -3477,7 +3478,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "crossterm",
- "messages",
+ "mqttworker-api",
  "paho-mqtt",
  "ratatui",
  "tokio",
@@ -3813,8 +3814,8 @@ name = "workercli"
 version = "0.1.0"
 dependencies = [
  "clap",
- "messages",
  "mqtt-common",
+ "mqttworker-api",
  "serde",
  "toml",
  "uuid",

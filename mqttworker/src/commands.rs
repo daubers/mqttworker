@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use crate::configuration::{JobDefinition, Task};
 use crate::containers::run_task;
-use messages::messages::WorkerStartJobMessage;
+use mqttworker_api::WorkerStartJobMessage;
 use paho_mqtt::Message;
 use regex::Captures;
 use mqtt_common::broker::ConnectedClient;

@@ -3,3 +3,4 @@
 //! live in each module's own `<module>-api` crate.
 pub mod broker;
 pub mod envelope;
+pub mod publish;

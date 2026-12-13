@@ -10,7 +10,9 @@ use std::time::Duration;
 
 use crate::configuration::{Config, JobDefinition, Task};
 use crate::containers::run_task;
-use messages::messages::{CapabilitiesMessage, WorkerAnnouncement, WorkerAnnouncementType};
+use mqtt_common::publish::MqttMessage;
+use mqttworker_api::{WorkerAnnouncement, WorkerAnnouncementType};
+mod capabilities;
 use mqtt_common::broker::connect_client_async;
 use tokio;
 use tokio::signal::unix::{SignalKind, signal};
@@ -33,7 +35,7 @@ async fn main() {
     let configuration = Arc::new(Config::new(&args.configuration_file));
     let mqtt_client = Arc::new(connect_client_async(configuration.broker.clone()).await.unwrap());
     // Announce ourselves (previously done inside connect_client_async via send_online).
-    let online = WorkerAnnouncement::new(None, "worker_tmp_id".to_string(), WorkerAnnouncementType::Online, None);
+    let online = WorkerAnnouncement::new("worker_tmp_id".to_string(), WorkerAnnouncementType::Online, None);
     mqtt_client.client.publish(online.message()).await.expect("Can't publish");
     let mut scheduler = JobScheduler::new().await.expect("Can't initialise scheduler");
     let conf_file = args.configuration_file.clone();
@@ -57,7 +59,7 @@ async fn main() {
                 let mqtt_client_c = connect_client_async(conf.broker.clone()).await.expect("Can't connect sync mqtt client");
 
                 let node_name = conf.node_name.clone().as_str().to_string();
-                let capabilities_announcement = CapabilitiesMessage::new(node_name);
+                let capabilities_announcement = capabilities::collect_capabilities(node_name);
                 mqtt_client_c.client.publish(capabilities_announcement.message()).await.expect("Can't publish message");
                 mqtt_client_c.client.disconnect(None).await.expect("Can't disconnect");
             }}})

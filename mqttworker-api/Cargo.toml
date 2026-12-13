@@ -1,12 +1,11 @@
 [package]
-name = "messages"
+name = "mqttworker-api"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
 mqtt-common = { path = "../mqtt-common" }
 serde = { version = "1.0.228", features = ["derive"] }
-sysinfo = "0.40.5"
-paho-mqtt = "0.14.0"
-uuid = { version = "1.22.0", features = ["v4", "serde"] }
 serde_json = "1.0.149"
+uuid = { version = "1.22.0", features = ["v4", "serde"] }
+schemars = { version = "1", features = ["uuid1"] }

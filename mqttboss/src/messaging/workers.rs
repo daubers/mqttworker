@@ -1,13 +1,12 @@
 use crate::db::establish_connection;
 use crate::models::workers::{CreateWorkers, UpdateWorkers, Workers};
 use chrono::Utc;
-use messages::messages::process_message as get_message;
-use messages::messages::{MessageType, WorkerAnnouncementType};
+use mqttworker_api::{parse_message, MessageType, WorkerAnnouncementType};
 use paho_mqtt::Message;
 
 pub fn process_message(message: Message) {
     let connection = &mut establish_connection();
-    match get_message(&message) {
+    match parse_message(message.topic(), &message.payload_str()) {
         Some(message_struct) => {
             match message_struct {
                 MessageType::Capabilities(msg) => {

@@ -12,7 +12,7 @@ use ratatui::{
     Frame, Terminal,
 };
 use paho_mqtt as mqtt;
-use messages::messages::process_message;
+use mqttworker_api::parse_message;
 
 struct App {
     messages: Vec<(DateTime<Local>, String)>,
@@ -129,7 +129,7 @@ async fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App) -> io::R
 
                 *app.topic_counts.entry(topic.to_string()).or_insert(0) += 1;
 
-                match process_message(&msg) {
+                match parse_message(topic, &payload) {
                     Some(msg_type) => {
                         app.messages.push((Local::now(), format!("[{}] {:?}", topic, msg_type)));
                     }

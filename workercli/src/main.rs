@@ -2,7 +2,8 @@ mod configuration;
 
 use std::{env, fs};
 use clap::{Args, Parser, Subcommand};
-use messages::messages::WorkerStartJobMessage;
+use mqtt_common::publish::MqttMessage;
+use mqttworker_api::WorkerStartJobMessage;
 use mqtt_common::broker::{Broker, Credentials};
 use crate::configuration::CliConfig;
 
@@ -89,7 +90,7 @@ fn main() {
                             std::process::exit(1);
                         }
                     };
-                    let message = WorkerStartJobMessage::new(&mqttc, config.client_name,"sample1".to_string() , uuid::Uuid::new_v4(), job);
+                    let message = WorkerStartJobMessage::new(config.client_name,"sample1".to_string() , uuid::Uuid::new_v4(), job);
                     match mqttc.publish(message.message().clone()) {
                         Ok(_) => (),
                         Err(_e) => {}

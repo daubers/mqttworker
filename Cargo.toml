@@ -1,4 +1,4 @@
 [workspace]
 resolver = "3"
-members = ["mqtt-common", "mqttworker", "mqttboss", "webwatcher", "web", "messages", "workercli"]
+members = ["mqtt-common", "mqttworker-api", "mqttworker", "mqttboss", "webwatcher", "web", "workercli"]
 
