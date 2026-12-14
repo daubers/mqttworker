@@ -48,6 +48,22 @@ Notes on the generated MQTT bindings: `bindingVersion` must be `"0.2.0"` (the
 `asyncapi-rust` has no attribute for linking messages to channels, so that is
 done in `src/asyncapi.rs`.
 
+## Browsing the spec (AsyncAPI Studio)
+
+`docker-compose.yml` has two dev-only services: `asyncapi-spec` (nginx serving
+the spec) and `asyncapi-studio` ([AsyncAPI Studio](https://studio.asyncapi.com/),
+rendered docs plus a validating editor).
+
+```bash
+docker compose up -d --build asyncapi-studio
+# then open http://localhost:8081/?url=http://localhost:8082/asyncapi.json
+```
+
+Use your Docker host instead of `localhost` if your Docker context is remote.
+The spec is baked into the `asyncapi-spec` image, so re-run with `--build` after
+regenerating `asyncapi.json`. Studio only documents the API; it does not talk to
+the broker.
+
 ## Adding a message
 
 1. Define the struct with `Serialize, Deserialize, Debug, JsonSchema`, plus the

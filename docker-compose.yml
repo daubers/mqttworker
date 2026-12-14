@@ -14,5 +14,26 @@ services:
     volumes:
       - db_data:/var/lib/postgresql
 
+  # AsyncAPI docs for the worker's MQTT contract (dev only).
+  #   docker compose up -d --build asyncapi-studio
+  # then open http://<docker-host>:8081/?url=http://<docker-host>:8082/asyncapi.json
+  # (<docker-host> is localhost unless your Docker context is remote).
+  # The spec is baked into the image at build time (no bind mounts, so this works
+  # against a remote Docker daemon); re-run with --build after regenerating it.
+  asyncapi-spec:
+    build:
+      context: ./dev/asyncapi
+      additional_contexts:
+        spec: ./mqttworker-api
+    ports:
+      - "8082:80"
+
+  asyncapi-studio:
+    image: asyncapi/studio:1.4.3
+    ports:
+      - "8081:80"
+    depends_on:
+      - asyncapi-spec
+
 volumes:
   db_data:
