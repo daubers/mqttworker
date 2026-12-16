@@ -1,6 +1,5 @@
 use crate::db::establish_connection;
 use crate::models::workers::{CreateWorkers, UpdateWorkers, Workers};
-use chrono::Utc;
 use mqttworker_api::{parse_message, MessageType, WorkerAnnouncementType};
 use paho_mqtt::Message;
 
@@ -37,7 +36,7 @@ pub fn process_message(message: Message) {
                                 item.id,
                                 &UpdateWorkers {
                                     name: Some(msg.message_config.worker_id.clone()),
-                                    last_seen: Some(Option::from(Utc::now().naive_local())),
+                                    last_seen: Some(Option::from(mqttworker_api::worker::now_primitive())),
                                     cpus: Some(Some(msg.num_cores as i32)),
                                     ram: Some(Some(msg.available_memory as i64)),
                                     disk: None,
@@ -82,7 +81,7 @@ pub fn process_message(message: Message) {
                                 item.id,
                                 &UpdateWorkers {
                                     name: Some(msg.message_config.worker_id.clone()),
-                                    last_seen: Some(Option::from(Utc::now().naive_local())),
+                                    last_seen: Some(Option::from(mqttworker_api::worker::now_primitive())),
                                     cpus: None,
                                     ram: None,
                                     disk: None,

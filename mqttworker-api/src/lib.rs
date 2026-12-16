@@ -14,6 +14,7 @@ pub const START_JOB_CHANNEL: &str = "/workers/{workerId}/startjob";
 
 #[cfg(feature = "asyncapi")]
 pub mod asyncapi;
+pub mod worker;
 
 /// Topic a given worker listens on for start-job commands.
 pub fn start_job_topic(target_worker_id: &str) -> String {

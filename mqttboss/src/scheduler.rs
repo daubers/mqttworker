@@ -1,31 +1,37 @@
-use chrono::{Local, Utc};
-use cron_tab::Cron;
+use croner::parser::{CronParser, Seconds};
+use jiff::Timestamp;
+use std::time::Duration;
+use time::OffsetDateTime;
+
+/// Sleep until the next occurrence of `pattern` (UTC), then run `job`, forever.
+fn run_cron(pattern: &str, job: impl Fn() + Send + 'static) -> std::thread::JoinHandle<()> {
+    let cron = CronParser::builder()
+        .seconds(Seconds::Optional)
+        .build()
+        .parse(pattern)
+        .expect("Failed to parse cron pattern");
+    std::thread::spawn(move || loop {
+        let now = Timestamp::now().in_tz("UTC").expect("UTC zone");
+        let next = cron
+            .find_next_occurrence(&now, false)
+            .expect("Failed to find next occurrence");
+        let wait = next.timestamp().as_millisecond() - now.timestamp().as_millisecond();
+        std::thread::sleep(Duration::from_millis(wait.max(0) as u64));
+        job();
+    })
+}
 
 #[allow(dead_code)]
 fn scheduler() {
-    // Create a new cron scheduler with UTC timezone
-    let mut cron = Cron::new(Utc);
+    // Runs every 10 seconds
+    run_cron("*/10 * * * * *", || {
+        println!("Job executed at: {}", OffsetDateTime::now_utc());
+    });
 
-    // Add a job that runs every 10 seconds
-    let job_id = cron
-        .add_fn("*/10 * * * * * *", || {
-            println!("Job executed at: {}", Local::now());
-        })
-        .expect("Failed to add job");
-
-    // Start the scheduler in background
-    cron.start();
-
-    // Add another job that runs every minute
-    cron.add_fn("0 * * * * * *", || {
+    // Runs every minute
+    run_cron("0 * * * * *", || {
         println!("Every minute job executed!");
-    })
-    .expect("Failed to add job");
+    });
 
-    // Remove the first job after some time
-    std::thread::sleep(std::time::Duration::from_secs(1));
-    cron.remove(job_id);
-
-    // Stop the scheduler
-    cron.stop();
+    std::thread::sleep(Duration::from_secs(1));
 }

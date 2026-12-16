@@ -17,7 +17,8 @@ use mqtt_common::broker::connect_client_async;
 use tokio;
 use tokio::signal::unix::{SignalKind, signal};
 use tokio::task;
-use tokio_cron_scheduler::{Job, JobScheduler};
+use std::time::{SystemTime, UNIX_EPOCH};
+use tokio::time::{interval_at, Instant, MissedTickBehavior};
 const QOS: &[i32] = &[1, 1];
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
@@ -37,7 +38,6 @@ async fn main() {
     // Announce ourselves (previously done inside connect_client_async via send_online).
     let online = WorkerAnnouncement::new("worker_tmp_id".to_string(), WorkerAnnouncementType::Online, None);
     mqtt_client.client.publish(online.message()).await.expect("Can't publish");
-    let mut scheduler = JobScheduler::new().await.expect("Can't initialise scheduler");
     let conf_file = args.configuration_file.clone();
 
 
@@ -49,26 +49,23 @@ async fn main() {
         Some((_k, v)) => v.clone()[0].clone()
     };
     run_task(tasks, mqtt_client.clone(),Some("main".to_string())).await;
-    scheduler.add(
-        Job::new_async("1/5 * * * * *", move |_uuid, _l| {
-            Box::pin({
-            {
-            let value = conf_file.clone();
-            async move {
-                let conf = Arc::new(Config::new(value.as_str()));
-                let mqtt_client_c = connect_client_async(conf.broker.clone()).await.expect("Can't connect sync mqtt client");
-
-                let node_name = conf.node_name.clone().as_str().to_string();
-                let capabilities_announcement = capabilities::collect_capabilities(node_name);
-                mqtt_client_c.client.publish(capabilities_announcement.message()).await.expect("Can't publish message");
-                mqtt_client_c.client.disconnect(None).await.expect("Can't disconnect");
-            }}})
+    // Publish capabilities at the start of every minute.
+    let capabilities_task = tokio::spawn(async move {
+        let period = Duration::from_secs(60);
+        let into_minute = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs() % 60;
+        let first_tick = Instant::now() + Duration::from_secs(60 - into_minute);
+        let mut ticker = interval_at(first_tick, period);
+        ticker.set_missed_tick_behavior(MissedTickBehavior::Skip);
+        loop {
+            ticker.tick().await;
+            let conf = Arc::new(Config::new(conf_file.as_str()));
+            let mqtt_client_c = connect_client_async(conf.broker.clone()).await.expect("Can't connect sync mqtt client");
+            let node_name = conf.node_name.clone().as_str().to_string();
+            let capabilities_announcement = capabilities::collect_capabilities(node_name);
+            mqtt_client_c.client.publish(capabilities_announcement.message()).await.expect("Can't publish message");
+            mqtt_client_c.client.disconnect(None).await.expect("Can't disconnect");
         }
-        ).expect("Can't add job")
-    ).await.expect("Can't add job");
-
-    // Start the scheduler
-    scheduler.start().await.expect("Can't start scheduler");
+    });
 
     println!("Subscribing to topics: {:?}", configuration.broker.topics);
     let sub_opts = vec![paho_mqtt::SubscribeOptions::with_retain_as_published(); configuration.broker.topics.len()];
@@ -87,7 +84,7 @@ async fn main() {
             _ = sig_hup_handler.recv() => println!("SIGHUP"),
         }
         println!("terminating the process...");
-        let _ = scheduler.shutdown();
+        capabilities_task.abort();
         //mqtt_client.client.disconnect(None).await.expect("Can't disconnect client");
     }).await.expect("TODO: panic message");
 

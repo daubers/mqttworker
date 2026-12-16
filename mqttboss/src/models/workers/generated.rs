@@ -24,7 +24,7 @@ pub struct Workers {
     /// Field representing column `name`
     pub name: String,
     /// Field representing column `last_seen`
-    pub last_seen: Option<chrono::NaiveDateTime>,
+    pub last_seen: Option<time::PrimitiveDateTime>,
     /// Field representing column `cpus`
     pub cpus: Option<i32>,
     /// Field representing column `ram`
@@ -47,7 +47,7 @@ pub struct CreateWorkers {
     /// Field representing column `name`
     pub name: String,
     /// Field representing column `last_seen`
-    pub last_seen: Option<chrono::NaiveDateTime>,
+    pub last_seen: Option<time::PrimitiveDateTime>,
     /// Field representing column `cpus`
     pub cpus: Option<i32>,
     /// Field representing column `ram`
@@ -70,7 +70,7 @@ pub struct UpdateWorkers {
     /// Field representing column `name`
     pub name: Option<String>,
     /// Field representing column `last_seen`
-    pub last_seen: Option<Option<chrono::NaiveDateTime>>,
+    pub last_seen: Option<Option<time::PrimitiveDateTime>>,
     /// Field representing column `cpus`
     pub cpus: Option<Option<i32>>,
     /// Field representing column `ram`
