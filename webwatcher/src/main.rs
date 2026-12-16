@@ -1,5 +1,5 @@
 use std::{collections::HashMap, error::Error, io, time::Duration};
-use chrono::{DateTime, Local};
+use time::{macros::format_description, OffsetDateTime};
 use crossterm::{
     event::{self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode},
     execute,
@@ -15,7 +15,7 @@ use paho_mqtt as mqtt;
 use mqttworker_api::parse_message;
 
 struct App {
-    messages: Vec<(DateTime<Local>, String)>,
+    messages: Vec<(OffsetDateTime, String)>,
     scroll_vertical: u16,
     scroll_horizontal: u16,
     topic_counts: HashMap<String, usize>,
@@ -80,9 +80,9 @@ async fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App) -> io::R
     let stream = client.get_stream(25);
 
     if let Err(e) = client.connect(conn_opts).wait() {
-        app.messages.push((Local::now(), format!("Error connecting to MQTT: {:?}", e)));
+        app.messages.push((now_local(), format!("Error connecting to MQTT: {:?}", e)));
     } else {
-        app.messages.push((Local::now(), "Connected to MQTT broker".to_string()));
+        app.messages.push((now_local(), "Connected to MQTT broker".to_string()));
         client.subscribe("#", 1).wait().expect("Error subscribing");
     }
 
@@ -131,10 +131,10 @@ async fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App) -> io::R
 
                 match parse_message(topic, &payload) {
                     Some(msg_type) => {
-                        app.messages.push((Local::now(), format!("[{}] {:?}", topic, msg_type)));
+                        app.messages.push((now_local(), format!("[{}] {:?}", topic, msg_type)));
                     }
                     None => {
-                        app.messages.push((Local::now(), format!("[{}] {}", topic, payload)));
+                        app.messages.push((now_local(), format!("[{}] {}", topic, payload)));
                     }
                 }
                 
@@ -193,7 +193,7 @@ fn ui(f: &mut Frame, app: &mut App) {
     let messages_text = app
         .messages
         .iter()
-        .map(|(ts, msg)| format!("[{}] {}", ts.format("%H:%M:%S%.6f"), msg))
+        .map(|(ts, msg)| format!("[{}] {}", ts.format(format_description!("[hour]:[minute]:[second].[subsecond digits:6]")).unwrap_or_default(), msg))
         .collect::<Vec<_>>()
         .join("\n");
     let messages_block = Block::default().borders(Borders::ALL).title("Messages");
@@ -203,4 +203,8 @@ fn ui(f: &mut Frame, app: &mut App) {
         .block(messages_block)
         .scroll((app.scroll_vertical, app.scroll_horizontal));
     f.render_widget(messages_paragraph, chunks[2]);
+}
+
+fn now_local() -> OffsetDateTime {
+    OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc())
 }
