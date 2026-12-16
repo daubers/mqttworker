@@ -1,10 +1,13 @@
 mod configuration;
 
 use std::{env, fs};
+use std::fmt::Debug;
+use std::process::exit;
 use clap::{Args, Parser, Subcommand};
 use mqtt_common::publish::MqttMessage;
-use mqttworker_api::WorkerStartJobMessage;
+use mqttworker_api::{WorkerStartJobMessage, ANNOUNCEMENTS_TOPIC};
 use mqtt_common::broker::{Broker, Credentials};
+use mqttworker_api::worker::{Worker};
 use crate::configuration::CliConfig;
 
 #[derive(Debug, Parser)] // requires `derive` feature
@@ -28,7 +31,10 @@ enum Commands {
     Job {
         #[command(subcommand)]
         job_commands: JobCommands,
-
+    },
+    Workers {
+        #[command(subcommand)]
+        worker_commands: WorkerCommands
     }
 }
 
@@ -43,6 +49,12 @@ enum JobCommands {
         #[arg(long, short)]
         follow: bool,
     },
+}
+
+#[derive(Debug, Subcommand)]
+enum WorkerCommands {
+    #[command(name = "list")]
+    List,
 }
 
 
@@ -95,6 +107,28 @@ fn main() {
                         Ok(_) => (),
                         Err(_e) => {}
                     };
+                }
+            }
+        },
+        Commands::Workers { worker_commands } => {
+            match worker_commands {
+                WorkerCommands::List => {
+                    match mqttc.subscribe(ANNOUNCEMENTS_TOPIC, 1){
+                        Ok(_) => {}
+                        Err(_) => {
+                            print!("Can't subscribe to announcement topics");
+                            exit(1);
+                        }
+                    };
+                    let rx_queue = mqttc.start_consuming();
+                    let workers: Vec<Worker> = Vec::new();
+                    for mqttmsg in rx_queue.iter() {
+                        if let Some(mqttmsg) = mqttmsg {
+
+                        } else {
+                            break;
+                        }
+                    }
                 }
             }
         }

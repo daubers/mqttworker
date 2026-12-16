@@ -6,19 +6,34 @@ mod schema;
 
 use crate::messaging::workers::process_message;
 use paho_mqtt as mqtt;
-use std::thread;
+use std::{env, thread};
+use std::env::VarError;
+use dotenvy::dotenv;
 
 pub mod diesel {
     pub use diesel::*;
 }
 
 fn main() {
-    let hostname = "localhost";
-    let client_id = "boss";
+    dotenv().ok();
+    let hostname = match env::var("MQTT_BROKER_HOST") {
+        Ok(host) => {host}
+        Err(_) => {"localhost".to_string()}
+    };
+    let client_id = match env::var("MQTT_BROKER_CLIENT_ID") {
+        Ok(client_id) => {client_id }
+        Err(_) => {"boss".to_string()}
+    };
     let topic = "/workers/#".to_string();
     let qos = 1;
-    let _username = "RustClient";
-    let _password = "RustPwd";
+    let _username = match env::var("MQTT_BROKER_USERNAME") {
+        Ok(username) => {username}
+        Err(_) => {"RustUsr".to_string()}
+    };
+    let _password = match env::var("MQTT_BROKER_PASSWORD") {
+        Ok(password) => {password}
+        Err(_) => {"RustPwd".to_string()}
+    };
 
     // Create a client creation option object. This is used to pass further information during the client creation process.
     let client_options = mqtt::CreateOptionsBuilder::new()

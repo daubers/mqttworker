@@ -1,7 +1,7 @@
 node_name="sample1"
 
 ["broker"]
-broker_uri="mqtt://localhost:1883"
+broker_uri="mqtt://192.168.68.21:1883"
 broker_authenticate=false
 broker_username=""
 broker_password=""

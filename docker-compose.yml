@@ -9,6 +9,7 @@ services:
     environment:
       POSTGRES_PASSWORD: mysecretpassword
       POSTGRES_USER: pguser
+      POSTGRES_DB: mqttworker
     ports:
       - "5432:5432"
     volumes:
