@@ -10,14 +10,23 @@ pub fn collect_capabilities(worker_id: String) -> CapabilitiesMessage {
     };
     sys.refresh_all();
     let gpus = match Gpus::new_with_refreshed_list() {
-        Ok(gpus) => gpus.iter().map(|gpu| gpu.model().unwrap().to_string()).collect(),
-        Err(_) => Vec::new(),
+        Ok(gpus) => {
+            let mut all_gpus: Vec<String> = Vec::new();
+            for gpu in gpus.iter() {
+                match gpu.model() {
+                    Some(gpu) => {all_gpus.push(gpu.to_string());}
+                    None => {}
+                }
+            }
+            Some(all_gpus)
+        },
+        Err(_) => None,
     };
     CapabilitiesMessage::new(
         worker_id,
         sys.total_memory(),
         sys.cpus().len() as u32,
         std::env::consts::ARCH.to_string(),
-        Some(gpus),
+        gpus,
     )
 }

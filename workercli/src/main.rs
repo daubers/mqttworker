@@ -5,9 +5,9 @@ use std::fmt::Debug;
 use std::process::exit;
 use clap::{Args, Parser, Subcommand};
 use mqtt_common::publish::MqttMessage;
-use mqttworker_api::{WorkerStartJobMessage, ANNOUNCEMENTS_TOPIC};
+use mqttworker_api::{WorkerStartJobMessage, ANNOUNCEMENTS_TOPIC, CAPABILITIES_TOPIC, parse_message};
 use mqtt_common::broker::{Broker, Credentials};
-use mqttworker_api::worker::{Worker};
+use mqttworker_api::worker::{FromMessage, Worker};
 use crate::configuration::CliConfig;
 
 #[derive(Debug, Parser)] // requires `derive` feature
@@ -113,7 +113,7 @@ fn main() {
         Commands::Workers { worker_commands } => {
             match worker_commands {
                 WorkerCommands::List => {
-                    match mqttc.subscribe(ANNOUNCEMENTS_TOPIC, 1){
+                    match mqttc.subscribe_many_same_qos(&*vec![ANNOUNCEMENTS_TOPIC, CAPABILITIES_TOPIC], 1){
                         Ok(_) => {}
                         Err(_) => {
                             print!("Can't subscribe to announcement topics");
@@ -121,10 +121,15 @@ fn main() {
                         }
                     };
                     let rx_queue = mqttc.start_consuming();
-                    let workers: Vec<Worker> = Vec::new();
+                    let _workers: Vec<Worker> = Vec::new();
                     for mqttmsg in rx_queue.iter() {
                         if let Some(mqttmsg) = mqttmsg {
-
+                            println!("{:#}", mqttmsg);
+                            let this_worker = Worker::from_message(parse_message(mqttmsg.topic(), &mqttmsg.payload_str()).unwrap());
+                            match this_worker {
+                                Some(worker) => {println!("{:?}", worker)}
+                                None => {}
+                            }
                         } else {
                             break;
                         }
